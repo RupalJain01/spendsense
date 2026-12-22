@@ -3,67 +3,143 @@ import plotly.express as px
 import streamlit as st
 
 st.set_page_config(page_title="SpendSense", page_icon="🕵️", layout="wide")
-
 st.title("🕵️ SpendSense")
 st.caption("Intelligent Expense Detective: see where your money goes and what looks unusual.")
 
 # ---------- Load data ----------
-st.sidebar.header("Data")
+st.sidebar.header("📂 Data")
 uploaded = st.sidebar.file_uploader("Upload transactions CSV", type="csv")
 df = pd.read_csv(uploaded if uploaded else "transactions.csv")
 df["date"] = pd.to_datetime(df["date"])
-df["month"] = df["date"].dt.to_period("M").astype(str)
 
-# ---------- Sidebar filters ----------
-cats = st.sidebar.multiselect("Categories", sorted(df["category"].unique()),
-                              default=sorted(df["category"].unique()))
-df = df[df["category"].isin(cats)]
-
-# ---------- Placeholder anomaly check (z-score per category) ----------
-# We'll replace this with Isolation Forest later.
+# ---------- Anomaly check (placeholder, replaced by Isolation Forest later) ----------
+# Stats use ALL data so flags don't change when you filter.
 stats = df.groupby("category")["amount"].agg(["mean", "std"])
 df = df.join(stats, on="category")
-df["z_score"] = (df["amount"] - df["mean"]) / df["std"]
-df["flagged"] = df["z_score"] > 3
+df["z_score"] = ((df["amount"] - df["mean"]) / df["std"]).fillna(0)
+
+# ---------- Sidebar controls ----------
+st.sidebar.header("🎛️ Filters")
+
+min_d, max_d = df["date"].min().date(), df["date"].max().date()
+date_range = st.sidebar.date_input("Date range", (min_d, max_d),
+                                   min_value=min_d, max_value=max_d)
+if len(date_range) == 2:
+    start, end = date_range
+else:
+    start = end = date_range[0]
+
+all_cats = sorted(df["category"].unique())
+cats = st.sidebar.multiselect("Categories", all_cats, default=all_cats)
+
+lo, hi = float(df["amount"].min()), float(df["amount"].max())
+amt_range = st.sidebar.slider("Amount range (₹)", lo, hi, (lo, hi))
+
+search = st.sidebar.text_input("🔍 Search description", placeholder="e.g. Swiggy")
+
+st.sidebar.header("🚨 Anomaly detection")
+threshold = st.sidebar.slider("Sensitivity (z-score threshold)", 1.5, 5.0, 3.0, 0.1,
+                              help="Lower = flags more transactions. Higher = flags fewer.")
+
+df["flagged"] = df["z_score"] > threshold
+
+# ---------- Apply filters ----------
+mask = (
+    (df["date"].dt.date >= start) & (df["date"].dt.date <= end)
+    & df["category"].isin(cats)
+    & df["amount"].between(*amt_range)
+)
+if search:
+    mask &= df["description"].str.contains(search, case=False, na=False)
+view = df[mask].copy()
+
+if view.empty:
+    st.warning("No transactions match these filters. Try widening them.")
+    st.stop()
+
+view["month"] = view["date"].dt.to_period("M").astype(str)
 
 # ---------- Metric cards ----------
 c1, c2, c3, c4 = st.columns(4)
-c1.metric("Total spent", f"₹{df['amount'].sum():,.0f}")
-c2.metric("Transactions", f"{len(df):,}")
-c3.metric("Avg per transaction", f"₹{df['amount'].mean():,.0f}")
-c4.metric("Flagged unusual", int(df["flagged"].sum()))
+c1.metric("Total spent", f"₹{view['amount'].sum():,.0f}")
+c2.metric("Transactions", f"{len(view):,}")
+c3.metric("Avg per transaction", f"₹{view['amount'].mean():,.0f}")
+c4.metric("Flagged unusual", int(view["flagged"].sum()))
 
-st.divider()
+# ---------- Tabs ----------
+tab1, tab2, tab3, tab4 = st.tabs(["📊 Overview", "📈 Trends", "🚨 Anomalies", "🗂️ Data"])
 
-# ---------- Charts ----------
-left, right = st.columns(2)
+# ----- Overview -----
+with tab1:
+    left, right = st.columns(2)
+    with left:
+        st.subheader("Where your money goes")
+        kind = st.radio("Chart type", ["Donut", "Pie", "Bar"], horizontal=True)
+        by_cat = view.groupby("category", as_index=False)["amount"].sum()
+        if kind == "Donut":
+            fig = px.pie(by_cat, names="category", values="amount", hole=0.45)
+        elif kind == "Pie":
+            fig = px.pie(by_cat, names="category", values="amount")
+        else:
+            fig = px.bar(by_cat.sort_values("amount"), x="amount", y="category",
+                         orientation="h")
+        st.plotly_chart(fig)
+    with right:
+        st.subheader("Top places you spend")
+        top_n = st.slider("How many to show", 3, 15, 8)
+        top = (view.groupby("description")["amount"].sum()
+               .sort_values(ascending=False).head(top_n).reset_index())
+        st.plotly_chart(px.bar(top.sort_values("amount"), x="amount", y="description",
+                               orientation="h"))
 
-with left:
-    st.subheader("Where your money goes")
-    by_cat = df.groupby("category", as_index=False)["amount"].sum()
-    st.plotly_chart(px.pie(by_cat, names="category", values="amount", hole=0.45),
-                    use_container_width=True)
+# ----- Trends -----
+with tab2:
+    st.subheader("Monthly spending")
+    by_month = view.groupby("month", as_index=False)["amount"].sum()
+    st.plotly_chart(px.bar(by_month, x="month", y="amount", text_auto=".0f"))
 
-with right:
-    st.subheader("Monthly trend")
-    by_month = df.groupby("month", as_index=False)["amount"].sum()
-    st.plotly_chart(px.bar(by_month, x="month", y="amount"),
-                    use_container_width=True)
+    st.subheader("Daily spending")
+    smooth = st.checkbox("Show 7-day moving average", value=True)
+    daily = view.groupby("date")["amount"].sum().reset_index()
+    if smooth:
+        daily["amount"] = daily["amount"].rolling(7, min_periods=1).mean()
+    st.plotly_chart(px.line(daily, x="date", y="amount"))
 
-# ---------- Anomalies ----------
-st.subheader("🚨 Unusual transactions")
-flagged = df[df["flagged"]].sort_values("z_score", ascending=False)
+    st.subheader("Which weekday do you spend most?")
+    view["weekday"] = view["date"].dt.day_name()
+    order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    wk = view.groupby("weekday")["amount"].sum().reindex(order).reset_index()
+    st.plotly_chart(px.bar(wk, x="weekday", y="amount"))
 
-if flagged.empty:
-    st.success("Nothing unusual found.")
-else:
-    for _, r in flagged.head(5).iterrows():
-        times = r["amount"] / r["mean"]
-        st.warning(f"**{r['date'].date()}**: ₹{r['amount']:,.0f} on "
-                   f"{r['description']} ({r['category']}), "
-                   f"{times:.1f}x your average for this category.")
+# ----- Anomalies -----
+with tab3:
+    st.subheader("Every transaction, flagged ones in red")
+    st.plotly_chart(px.scatter(
+        view, x="date", y="amount", color="flagged",
+        color_discrete_map={True: "red", False: "lightgray"},
+        hover_data=["description", "category"]))
 
-# ---------- Raw data ----------
-with st.expander("View all transactions"):
-    st.dataframe(df[["date", "description", "amount", "category", "flagged"]],
-                 use_container_width=True)
+    flagged = view[view["flagged"]].sort_values("z_score", ascending=False)
+    st.subheader(f"{len(flagged)} unusual transactions")
+    if flagged.empty:
+        st.success("Nothing unusual with the current settings.")
+    else:
+        for _, r in flagged.head(10).iterrows():
+            times = r["amount"] / r["mean"]
+            with st.expander(f"{r['date'].date()}  |  ₹{r['amount']:,.0f}  |  {r['description']}"):
+                st.write(f"Category: **{r['category']}**")
+                st.write(f"This is **{times:.1f}x** your average for {r['category']} "
+                         f"(₹{r['mean']:,.0f}).")
+                st.write(f"Z-score: **{r['z_score']:.2f}**")
+
+# ----- Data -----
+with tab4:
+    st.subheader("Filtered transactions")
+    show_cols = ["date", "description", "amount", "category", "flagged"]
+    st.dataframe(view[show_cols].sort_values("date", ascending=False))
+    d1, d2 = st.columns(2)
+    d1.download_button("⬇️ Download filtered data (CSV)",
+                       view[show_cols].to_csv(index=False), "filtered.csv", "text/csv")
+    d2.download_button("⬇️ Download flagged only (CSV)",
+                       view[view["flagged"]][show_cols].to_csv(index=False),
+                       "flagged.csv", "text/csv")
