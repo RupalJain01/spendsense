@@ -178,8 +178,11 @@ with tab5:
     if text.strip():
         probs = model.predict_proba([text])[0]
         best = probs.argmax()
-        st.success(f"Predicted category: **{model.classes_[best]}** "
-                   f"({probs[best] * 100:.0f}% confidence)")
+        label = f"Predicted category: **{model.classes_[best]}** ({probs[best] * 100:.0f}% confidence)"
+        if probs[best] < 0.35:
+            st.warning(label + " ⚠️ Low confidence: the model may not know these words.")
+        else:
+            st.success(label)
         prob_df = pd.DataFrame({"category": model.classes_, "probability": probs})
         st.plotly_chart(px.bar(prob_df.sort_values("probability"),
                                x="probability", y="category", orientation="h"))
