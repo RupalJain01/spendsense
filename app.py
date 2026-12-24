@@ -1,3 +1,5 @@
+import os
+import joblib
 import pandas as pd
 import plotly.express as px
 import streamlit as st
@@ -6,14 +8,37 @@ st.set_page_config(page_title="SpendSense", page_icon="🕵️", layout="wide")
 st.title("🕵️ SpendSense")
 st.caption("Intelligent Expense Detective: see where your money goes and what looks unusual.")
 
+
+# ---------- Load the trained categorizer (cached so it loads only once) ----------
+@st.cache_resource
+def load_model():
+    return joblib.load("categorizer.joblib")
+
+
+model = load_model()
+
 # ---------- Load data ----------
 st.sidebar.header("📂 Data")
 uploaded = st.sidebar.file_uploader("Upload transactions CSV", type="csv")
 df = pd.read_csv(uploaded if uploaded else "transactions.csv")
+
+# The CSV must have at least these columns
+missing = [c for c in ["date", "description", "amount"] if c not in df.columns]
+if missing:
+    st.error(f"Your CSV is missing these columns: {missing}")
+    st.stop()
+
 df["date"] = pd.to_datetime(df["date"])
+df["description"] = df["description"].astype(str)
+
+# ---------- Auto-categorize ----------
+if "category" not in df.columns:
+    df["category"] = model.predict(df["description"])
+    st.sidebar.success("✅ No category column found, so the model predicted categories.")
+elif st.sidebar.checkbox("Re-predict categories with the model"):
+    df["category"] = model.predict(df["description"])
 
 # ---------- Anomaly check (placeholder, replaced by Isolation Forest later) ----------
-# Stats use ALL data so flags don't change when you filter.
 stats = df.groupby("category")["amount"].agg(["mean", "std"])
 df = df.join(stats, on="category")
 df["z_score"] = ((df["amount"] - df["mean"]) / df["std"]).fillna(0)
@@ -67,7 +92,8 @@ c3.metric("Avg per transaction", f"₹{view['amount'].mean():,.0f}")
 c4.metric("Flagged unusual", int(view["flagged"].sum()))
 
 # ---------- Tabs ----------
-tab1, tab2, tab3, tab4 = st.tabs(["📊 Overview", "📈 Trends", "🚨 Anomalies", "🗂️ Data"])
+tab1, tab2, tab3, tab4, tab5 = st.tabs(
+    ["📊 Overview", "📈 Trends", "🚨 Anomalies", "🗂️ Data", "🤖 Categorizer"])
 
 # ----- Overview -----
 with tab1:
@@ -143,3 +169,27 @@ with tab4:
     d2.download_button("⬇️ Download flagged only (CSV)",
                        view[view["flagged"]][show_cols].to_csv(index=False),
                        "flagged.csv", "text/csv")
+
+# ----- Categorizer -----
+with tab5:
+    st.subheader("Try the categorizer")
+    text = st.text_input("Type a transaction description",
+                         placeholder="e.g. Swiggy dinner, Uber to college, Netflix")
+    if text.strip():
+        probs = model.predict_proba([text])[0]
+        best = probs.argmax()
+        st.success(f"Predicted category: **{model.classes_[best]}** "
+                   f"({probs[best] * 100:.0f}% confidence)")
+        prob_df = pd.DataFrame({"category": model.classes_, "probability": probs})
+        st.plotly_chart(px.bar(prob_df.sort_values("probability"),
+                               x="probability", y="category", orientation="h"))
+    else:
+        st.info("Type a description above to see the model's prediction.")
+
+    st.divider()
+    st.subheader("How good is the model?")
+    st.write("Trained with **TF-IDF + Logistic Regression** on 80% of the data and "
+             "tested on the other 20%. Test accuracy was **100%**, but the data is "
+             "synthetic with a small vocabulary, so real-world accuracy would be lower.")
+    if os.path.exists("confusion_matrix.png"):
+        st.image("confusion_matrix.png", caption="Confusion matrix on the test set")

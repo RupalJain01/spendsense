@@ -1,0 +1,460 @@
+date,description,amount
+2025-01-01,Dominos Pizza,182.85
+2025-01-02,Amazon order,1599.08
+2025-01-02,Swiggy order,171.83
+2025-01-03,Rapido bike,185.22
+2025-01-04,Uber ride,310.76
+2025-01-04,Campus canteen,222.91
+2025-01-04,Dominos Pizza,122.93
+2025-01-04,Dominos Pizza,435.95
+2025-01-05,Steam game,475.36
+2025-01-05,Electricity bill,302.44
+2025-01-05,Chai Sutta Bar,451.89
+2025-01-06,Uber ride,46.96
+2025-01-06,Dominos Pizza,493.79
+2025-01-06,Udemy course,632.18
+2025-01-07,Metro recharge,90.18
+2025-01-07,Dominos Pizza,374.76
+2025-01-07,Amazon order,9726.13
+2025-01-07,Zomato order,148.63
+2025-01-08,Chai Sutta Bar,172.24
+2025-01-08,Swiggy order,176.2
+2025-01-08,Dominos Pizza,248.49
+2025-01-08,Chai Sutta Bar,448.07
+2025-01-09,Campus canteen,246.17
+2025-01-09,Electricity bill,385.73
+2025-01-09,Chai Sutta Bar,306.37
+2025-01-10,Book purchase,606.8
+2025-01-10,Airtel recharge,862.38
+2025-01-10,Swiggy order,441.66
+2025-01-10,Zomato order,412.67
+2025-01-11,Petrol pump,171.2
+2025-01-11,Hostel mess fee,1462.4
+2025-01-11,Udemy course,1052.4
+2025-01-11,Chai Sutta Bar,395.37
+2025-01-12,Campus canteen,146.43
+2025-01-12,Dominos Pizza,3524.58
+2025-01-12,Netflix subscription,709.36
+2025-01-13,Coursera subscription,313.97
+2025-01-13,Netflix subscription,519.26
+2025-01-13,Uber ride,373.77
+2025-01-14,Zomato order,448.76
+2025-01-14,Jio recharge,1151.48
+2025-01-14,Spotify premium,189.87
+2025-01-15,Airtel recharge,544.57
+2025-01-15,Book purchase,1450.11
+2025-01-15,Airtel recharge,1126.83
+2025-01-15,Dominos Pizza,264.0
+2025-01-16,Zomato order,106.89
+2025-01-16,Chai Sutta Bar,176.65
+2025-01-16,Swiggy order,377.29
+2025-01-16,Swiggy order,460.28
+2025-01-17,Zomato order,196.96
+2025-01-17,Rapido bike,78.96
+2025-01-17,Electricity bill,515.9
+2025-01-18,Spotify premium,166.03
+2025-01-18,Myntra order,1231.87
+2025-01-18,Uber ride,279.14
+2025-01-18,Jio recharge,278.8
+2025-01-19,Netflix subscription,274.06
+2025-01-19,Campus canteen,138.88
+2025-01-19,Campus canteen,184.92
+2025-01-20,Rapido bike,66.23
+2025-01-21,Airtel recharge,416.2
+2025-01-22,Petrol pump,363.9
+2025-01-22,Swiggy order,493.83
+2025-01-22,Campus canteen,199.8
+2025-01-22,Decathlon store,640.55
+2025-01-23,Swiggy order,323.26
+2025-01-23,Metro recharge,51.15
+2025-01-23,Rapido bike,370.17
+2025-01-24,Chai Sutta Bar,113.65
+2025-01-24,Chai Sutta Bar,108.54
+2025-01-25,Rapido bike,121.1
+2025-01-25,Rapido bike,60.33
+2025-01-26,Airtel recharge,1070.64
+2025-01-26,Dominos Pizza,246.23
+2025-01-26,Myntra order,1305.89
+2025-01-27,Chai Sutta Bar,499.35
+2025-01-28,Zomato order,292.47
+2025-01-29,Jio recharge,12849.92
+2025-01-29,Zomato order,264.04
+2025-01-30,Rapido bike,32.89
+2025-01-30,BookMyShow tickets,752.23
+2025-01-30,Zomato order,191.08
+2025-01-31,Flipkart order,899.17
+2025-02-01,Flipkart order,1812.49
+2025-02-01,Book purchase,451.57
+2025-02-02,Campus canteen,428.33
+2025-02-03,Zomato order,347.59
+2025-02-04,Campus canteen,311.71
+2025-02-04,Uber ride,71.39
+2025-02-04,Airtel recharge,909.27
+2025-02-05,Ola ride,189.02
+2025-02-05,Dominos Pizza,457.57
+2025-02-05,Netflix subscription,729.25
+2025-02-06,Amazon order,1078.09
+2025-02-06,Petrol pump,390.32
+2025-02-07,Airtel recharge,1323.99
+2025-02-07,Airtel recharge,1345.84
+2025-02-08,Dominos Pizza,408.6
+2025-02-09,Spotify premium,286.76
+2025-02-09,Netflix subscription,367.78
+2025-02-09,Campus canteen,173.42
+2025-02-09,Steam game,344.76
+2025-02-10,Zomato order,247.36
+2025-02-10,Swiggy order,486.09
+2025-02-11,Chai Sutta Bar,247.86
+2025-02-11,Hostel mess fee,1421.01
+2025-02-11,Dominos Pizza,155.0
+2025-02-12,Chai Sutta Bar,262.52
+2025-02-12,Myntra order,1260.07
+2025-02-12,Jio recharge,700.75
+2025-02-13,Campus canteen,80.71
+2025-02-13,Airtel recharge,673.49
+2025-02-14,Hostel mess fee,1010.1
+2025-02-15,Myntra order,1415.67
+2025-02-16,Dominos Pizza,312.85
+2025-02-16,Campus canteen,364.47
+2025-02-16,Hostel mess fee,727.9
+2025-02-16,Stationery shop,501.68
+2025-02-17,BookMyShow tickets,425.49
+2025-02-17,Ola ride,1179.89
+2025-02-17,Spotify premium,561.2
+2025-02-17,Chai Sutta Bar,220.78
+2025-02-18,Flipkart order,2074.44
+2025-02-18,Swiggy order,182.83
+2025-02-19,Uber ride,198.5
+2025-02-19,Coursera subscription,1105.68
+2025-02-19,Campus canteen,182.47
+2025-02-19,Amazon order,2263.85
+2025-02-20,Spotify premium,223.12
+2025-02-21,Zomato order,465.34
+2025-02-21,Zomato order,416.59
+2025-02-21,Myntra order,2390.09
+2025-02-21,Book purchase,1262.8
+2025-02-22,Book purchase,730.1
+2025-02-22,BookMyShow tickets,636.07
+2025-02-22,Ola ride,131.6
+2025-02-22,Dominos Pizza,178.49
+2025-02-23,Chai Sutta Bar,113.84
+2025-02-23,Campus canteen,371.46
+2025-02-23,Amazon order,1212.71
+2025-02-24,Petrol pump,53.04
+2025-02-24,Book purchase,1366.77
+2025-02-24,Uber ride,346.99
+2025-02-25,Metro recharge,140.49
+2025-02-25,Campus canteen,306.05
+2025-02-25,Flipkart order,1374.1
+2025-02-25,Campus canteen,92.19
+2025-02-26,Decathlon store,1893.2
+2025-02-26,Coursera subscription,1473.01
+2025-02-26,Petrol pump,249.0
+2025-02-27,Campus canteen,136.99
+2025-02-28,Dominos Pizza,239.22
+2025-02-28,Dominos Pizza,221.75
+2025-02-28,Stationery shop,1152.81
+2025-02-28,Stationery shop,1268.88
+2025-03-01,Chai Sutta Bar,101.88
+2025-03-01,Airtel recharge,1045.19
+2025-03-01,Netflix subscription,627.96
+2025-03-01,Airtel recharge,1291.0
+2025-03-02,Campus canteen,361.17
+2025-03-02,Ola ride,202.06
+2025-03-03,Spotify premium,524.12
+2025-03-03,Jio recharge,1211.13
+2025-03-03,Dominos Pizza,125.4
+2025-03-04,Electricity bill,715.65
+2025-03-05,Zomato order,122.8
+2025-03-05,Netflix subscription,657.36
+2025-03-06,Campus canteen,357.84
+2025-03-07,Metro recharge,34.68
+2025-03-08,Netflix subscription,403.47
+2025-03-08,Campus canteen,377.07
+2025-03-08,Rapido bike,387.23
+2025-03-08,Chai Sutta Bar,405.35
+2025-03-09,Rapido bike,129.31
+2025-03-09,Udemy course,490.5
+2025-03-09,Petrol pump,240.84
+2025-03-09,Myntra order,363.14
+2025-03-10,Zomato order,229.03
+2025-03-10,Dominos Pizza,449.73
+2025-03-10,Myntra order,1522.74
+2025-03-11,Campus canteen,285.2
+2025-03-11,Steam game,552.13
+2025-03-12,Uber ride,64.43
+2025-03-12,Zomato order,208.61
+2025-03-12,Petrol pump,1501.05
+2025-03-12,Chai Sutta Bar,218.93
+2025-03-13,Dominos Pizza,1162.11
+2025-03-13,Myntra order,563.02
+2025-03-13,Ola ride,859.43
+2025-03-13,Myntra order,11502.53
+2025-03-14,Airtel recharge,585.12
+2025-03-14,Dominos Pizza,85.94
+2025-03-14,Metro recharge,46.84
+2025-03-15,Ola ride,266.01
+2025-03-16,Swiggy order,321.11
+2025-03-16,Petrol pump,1529.79
+2025-03-16,Hostel mess fee,1423.38
+2025-03-16,Uber ride,178.26
+2025-03-17,Uber ride,86.14
+2025-03-18,Zomato order,129.75
+2025-03-18,Spotify premium,642.99
+2025-03-18,Campus canteen,204.89
+2025-03-19,Chai Sutta Bar,105.3
+2025-03-19,Jio recharge,1431.87
+2025-03-19,Zomato order,191.15
+2025-03-19,Zomato order,153.0
+2025-03-20,Campus canteen,269.21
+2025-03-21,Zomato order,201.0
+2025-03-21,Campus canteen,109.9
+2025-03-21,Dominos Pizza,410.89
+2025-03-21,Ola ride,187.3
+2025-03-22,Metro recharge,335.85
+2025-03-22,Zomato order,412.9
+2025-03-23,Petrol pump,284.81
+2025-03-23,Myntra order,1401.04
+2025-03-23,Uber ride,251.27
+2025-03-24,Myntra order,356.9
+2025-03-24,Chai Sutta Bar,326.59
+2025-03-24,Dominos Pizza,322.02
+2025-03-24,Spotify premium,429.35
+2025-03-25,Airtel recharge,1496.03
+2025-03-25,Petrol pump,388.55
+2025-03-25,Petrol pump,153.32
+2025-03-25,Flipkart order,1025.57
+2025-03-26,Campus canteen,421.7
+2025-03-26,Petrol pump,62.58
+2025-03-26,Swiggy order,487.48
+2025-03-26,Rapido bike,335.22
+2025-03-27,Decathlon store,1209.14
+2025-03-28,Rapido bike,2750.13
+2025-03-28,Uber ride,105.32
+2025-03-29,Electricity bill,1345.1
+2025-03-29,Uber ride,390.06
+2025-03-30,Myntra order,1511.85
+2025-03-30,Uber ride,113.14
+2025-03-31,Uber ride,269.65
+2025-04-01,Metro recharge,218.28
+2025-04-01,Campus canteen,491.7
+2025-04-02,Ola ride,171.93
+2025-04-02,Airtel recharge,1323.24
+2025-04-03,Steam game,337.91
+2025-04-03,BookMyShow tickets,674.38
+2025-04-03,Dominos Pizza,431.74
+2025-04-04,Book purchase,854.01
+2025-04-04,Chai Sutta Bar,400.41
+2025-04-04,Dominos Pizza,445.23
+2025-04-04,Airtel recharge,943.34
+2025-04-05,Book purchase,161.11
+2025-04-05,Decathlon store,1149.37
+2025-04-06,Uber ride,76.71
+2025-04-06,Hostel mess fee,1330.61
+2025-04-07,Campus canteen,86.45
+2025-04-07,Zomato order,111.43
+2025-04-07,BookMyShow tickets,336.99
+2025-04-07,Amazon order,2173.88
+2025-04-08,Electricity bill,1334.1
+2025-04-08,Swiggy order,178.6
+2025-04-08,Myntra order,2494.34
+2025-04-08,Decathlon store,2452.34
+2025-04-09,Metro recharge,364.27
+2025-04-10,Swiggy order,203.21
+2025-04-11,Ola ride,226.53
+2025-04-11,Ola ride,92.89
+2025-04-11,Campus canteen,340.28
+2025-04-12,Rapido bike,82.95
+2025-04-12,Metro recharge,200.04
+2025-04-13,Book purchase,1361.69
+2025-04-14,Dominos Pizza,494.81
+2025-04-14,Campus canteen,369.93
+2025-04-15,Coursera subscription,1499.12
+2025-04-15,Udemy course,432.09
+2025-04-15,Rapido bike,139.47
+2025-04-15,Amazon order,2451.48
+2025-04-16,Chai Sutta Bar,443.33
+2025-04-16,Netflix subscription,737.43
+2025-04-16,Myntra order,2006.63
+2025-04-16,Dominos Pizza,171.98
+2025-04-17,Ola ride,262.45
+2025-04-17,Jio recharge,601.61
+2025-04-18,Dominos Pizza,387.59
+2025-04-18,Dominos Pizza,217.22
+2025-04-18,Ola ride,78.9
+2025-04-18,Metro recharge,226.42
+2025-04-19,Stationery shop,1379.67
+2025-04-19,Hostel mess fee,1170.53
+2025-04-19,Swiggy order,276.7
+2025-04-20,Zomato order,441.26
+2025-04-21,Hostel mess fee,317.39
+2025-04-21,Dominos Pizza,305.36
+2025-04-21,Metro recharge,1263.36
+2025-04-21,BookMyShow tickets,175.84
+2025-04-22,Rapido bike,357.17
+2025-04-22,Rapido bike,111.91
+2025-04-23,Petrol pump,366.47
+2025-04-24,Uber ride,81.72
+2025-04-24,Hostel mess fee,1494.71
+2025-04-24,Zomato order,452.65
+2025-04-25,Dominos Pizza,361.6
+2025-04-25,Decathlon store,1592.15
+2025-04-26,Udemy course,1267.17
+2025-04-26,Metro recharge,42.11
+2025-04-27,Campus canteen,479.23
+2025-04-27,Udemy course,1473.3
+2025-04-27,Dominos Pizza,105.43
+2025-04-28,Swiggy order,478.58
+2025-04-28,Netflix subscription,563.94
+2025-04-28,Rapido bike,389.3
+2025-04-29,Spotify premium,792.17
+2025-04-30,Chai Sutta Bar,1267.39
+2025-04-30,Zomato order,218.0
+2025-05-01,Netflix subscription,294.09
+2025-05-01,Airtel recharge,902.28
+2025-05-02,Swiggy order,135.36
+2025-05-02,Zomato order,327.32
+2025-05-03,Swiggy order,133.24
+2025-05-04,Uber ride,206.21
+2025-05-04,Netflix subscription,416.4
+2025-05-04,Chai Sutta Bar,98.21
+2025-05-04,BookMyShow tickets,420.63
+2025-05-05,Campus canteen,435.87
+2025-05-06,Decathlon store,1867.28
+2025-05-06,Uber ride,149.18
+2025-05-06,Zomato order,195.51
+2025-05-06,Rapido bike,293.5
+2025-05-07,Hostel mess fee,789.83
+2025-05-07,Uber ride,323.45
+2025-05-07,Chai Sutta Bar,382.75
+2025-05-07,Campus canteen,453.0
+2025-05-08,Campus canteen,247.47
+2025-05-08,Myntra order,8467.43
+2025-05-08,Myntra order,2397.9
+2025-05-08,Decathlon store,447.69
+2025-05-09,Swiggy order,392.73
+2025-05-10,Netflix subscription,510.53
+2025-05-10,Metro recharge,277.9
+2025-05-10,Petrol pump,351.19
+2025-05-11,Hostel mess fee,657.14
+2025-05-12,Campus canteen,174.18
+2025-05-12,Chai Sutta Bar,234.38
+2025-05-13,Petrol pump,342.71
+2025-05-13,Jio recharge,991.69
+2025-05-13,Myntra order,363.7
+2025-05-14,Myntra order,2327.38
+2025-05-14,Zomato order,445.34
+2025-05-14,Petrol pump,55.75
+2025-05-15,Chai Sutta Bar,170.36
+2025-05-16,Ola ride,932.88
+2025-05-16,Amazon order,2243.35
+2025-05-16,Chai Sutta Bar,100.9
+2025-05-16,Campus canteen,358.01
+2025-05-17,Petrol pump,131.07
+2025-05-17,Netflix subscription,341.62
+2025-05-17,Chai Sutta Bar,284.39
+2025-05-17,Amazon order,785.14
+2025-05-18,Dominos Pizza,477.04
+2025-05-19,BookMyShow tickets,329.69
+2025-05-19,Campus canteen,153.79
+2025-05-20,Ola ride,215.1
+2025-05-20,Stationery shop,200.91
+2025-05-20,Udemy course,710.71
+2025-05-20,Uber ride,348.98
+2025-05-21,Petrol pump,137.12
+2025-05-21,Metro recharge,93.59
+2025-05-21,Electricity bill,1281.63
+2025-05-21,Jio recharge,767.73
+2025-05-22,Chai Sutta Bar,248.19
+2025-05-23,Dominos Pizza,393.24
+2025-05-24,Zomato order,112.08
+2025-05-24,Rapido bike,218.68
+2025-05-25,Zomato order,179.23
+2025-05-25,Zomato order,152.87
+2025-05-25,Swiggy order,154.4
+2025-05-26,Rapido bike,311.15
+2025-05-26,Rapido bike,267.91
+2025-05-26,Hostel mess fee,1323.52
+2025-05-26,Ola ride,192.71
+2025-05-27,Metro recharge,324.64
+2025-05-27,Metro recharge,217.71
+2025-05-27,Campus canteen,95.8
+2025-05-27,Dominos Pizza,112.23
+2025-05-28,Rapido bike,172.26
+2025-05-29,Rapido bike,271.18
+2025-05-30,Rapido bike,85.82
+2025-05-30,Swiggy order,420.61
+2025-05-30,Udemy course,806.37
+2025-05-31,Campus canteen,496.21
+2025-05-31,Rapido bike,88.74
+2025-06-01,Electricity bill,731.4
+2025-06-01,Chai Sutta Bar,101.99
+2025-06-01,Metro recharge,54.39
+2025-06-02,Petrol pump,135.13
+2025-06-03,Chai Sutta Bar,358.72
+2025-06-03,Hostel mess fee,1458.01
+2025-06-04,Swiggy order,210.02
+2025-06-04,Dominos Pizza,421.54
+2025-06-04,Amazon order,1721.25
+2025-06-04,Metro recharge,36.75
+2025-06-05,Zomato order,1271.54
+2025-06-05,Spotify premium,258.58
+2025-06-05,Swiggy order,204.23
+2025-06-06,Rapido bike,338.99
+2025-06-07,Flipkart order,1613.94
+2025-06-08,Chai Sutta Bar,419.8
+2025-06-08,Campus canteen,98.35
+2025-06-09,Flipkart order,2433.09
+2025-06-09,Petrol pump,116.58
+2025-06-09,Campus canteen,459.67
+2025-06-10,Chai Sutta Bar,493.46
+2025-06-10,Metro recharge,317.91
+2025-06-11,Airtel recharge,1241.64
+2025-06-11,Dominos Pizza,101.92
+2025-06-11,Metro recharge,235.18
+2025-06-11,Chai Sutta Bar,437.49
+2025-06-12,Zomato order,194.57
+2025-06-12,Airtel recharge,1280.36
+2025-06-12,Zomato order,423.02
+2025-06-13,Electricity bill,269.23
+2025-06-13,Ola ride,172.88
+2025-06-13,Zomato order,91.84
+2025-06-14,Stationery shop,1207.93
+2025-06-15,Campus canteen,372.35
+2025-06-15,Campus canteen,268.41
+2025-06-16,Jio recharge,532.7
+2025-06-17,Rapido bike,225.28
+2025-06-17,Dominos Pizza,179.81
+2025-06-18,Campus canteen,348.36
+2025-06-19,Campus canteen,330.63
+2025-06-19,Chai Sutta Bar,321.52
+2025-06-19,Myntra order,1244.33
+2025-06-19,Ola ride,241.15
+2025-06-20,Amazon order,1451.67
+2025-06-20,Chai Sutta Bar,308.51
+2025-06-21,Campus canteen,98.28
+2025-06-22,Hostel mess fee,1171.51
+2025-06-22,Swiggy order,224.82
+2025-06-22,Amazon order,1997.3
+2025-06-22,Myntra order,593.5
+2025-06-23,Ola ride,337.24
+2025-06-23,Decathlon store,1689.82
+2025-06-23,Netflix subscription,601.23
+2025-06-24,Zomato order,98.4
+2025-06-24,Swiggy order,212.55
+2025-06-24,Campus canteen,495.43
+2025-06-24,Metro recharge,43.55
+2025-06-25,Swiggy order,443.64
+2025-06-25,Swiggy order,415.72
+2025-06-26,Book purchase,1352.49
+2025-06-26,Zomato order,288.41
+2025-06-26,Rapido bike,128.69
+2025-06-26,Campus canteen,113.15
+2025-06-27,Metro recharge,67.96
+2025-06-27,Dominos Pizza,208.73
+2025-06-28,Campus canteen,227.65
+2025-06-28,Dominos Pizza,338.24
+2025-06-28,Uber ride,57.77
+2025-06-28,Metro recharge,219.84
+2025-06-29,Airtel recharge,1303.27
+2025-06-29,Decathlon store,376.56
