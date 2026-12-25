@@ -1,18 +1,29 @@
 import os
 import joblib
+import numpy as np
 import pandas as pd
 import plotly.express as px
 import streamlit as st
+from sklearn.ensemble import IsolationForest
+from sklearn.metrics import precision_score, recall_score, f1_score
 
 st.set_page_config(page_title="SpendSense", page_icon="🕵️", layout="wide")
 st.title("🕵️ SpendSense")
 st.caption("Intelligent Expense Detective: see where your money goes and what looks unusual.")
 
 
-# ---------- Load the trained categorizer (cached so it loads only once) ----------
+# ---------- Cached helpers ----------
 @st.cache_resource
 def load_model():
     return joblib.load("categorizer.joblib")
+
+
+@st.cache_data
+def isolation_scores(features: pd.DataFrame):
+    """Fit Isolation Forest once. Higher score = more unusual."""
+    iso = IsolationForest(n_estimators=200, random_state=42)
+    iso.fit(features)
+    return -iso.score_samples(features)
 
 
 model = load_model()
@@ -22,7 +33,6 @@ st.sidebar.header("📂 Data")
 uploaded = st.sidebar.file_uploader("Upload transactions CSV", type="csv")
 df = pd.read_csv(uploaded if uploaded else "transactions.csv")
 
-# The CSV must have at least these columns
 missing = [c for c in ["date", "description", "amount"] if c not in df.columns]
 if missing:
     st.error(f"Your CSV is missing these columns: {missing}")
@@ -38,10 +48,12 @@ if "category" not in df.columns:
 elif st.sidebar.checkbox("Re-predict categories with the model"):
     df["category"] = model.predict(df["description"])
 
-# ---------- Anomaly check (placeholder, replaced by Isolation Forest later) ----------
+# ---------- Features for anomaly detection (computed on ALL data) ----------
 stats = df.groupby("category")["amount"].agg(["mean", "std"])
 df = df.join(stats, on="category")
 df["z_score"] = ((df["amount"] - df["mean"]) / df["std"]).fillna(0)
+df["ratio"] = df["amount"] / df["mean"]
+df["iso_score"] = isolation_scores(df[["amount", "z_score", "ratio"]])
 
 # ---------- Sidebar controls ----------
 st.sidebar.header("🎛️ Filters")
@@ -63,10 +75,20 @@ amt_range = st.sidebar.slider("Amount range (₹)", lo, hi, (lo, hi))
 search = st.sidebar.text_input("🔍 Search description", placeholder="e.g. Swiggy")
 
 st.sidebar.header("🚨 Anomaly detection")
-threshold = st.sidebar.slider("Sensitivity (z-score threshold)", 1.5, 5.0, 3.0, 0.1,
-                              help="Lower = flags more transactions. Higher = flags fewer.")
+method = st.sidebar.radio("Method", ["Isolation Forest", "Z-score"],
+                          help="Isolation Forest looks at amount, z-score and ratio together.")
 
-df["flagged"] = df["z_score"] > threshold
+if method == "Z-score":
+    threshold = st.sidebar.slider("Sensitivity (z-score threshold)", 1.5, 5.0, 2.5, 0.1,
+                                  help="Lower = flags more transactions.")
+    df["flagged"] = df["z_score"] > threshold
+    df["rank_score"] = df["z_score"]
+else:
+    pct = st.sidebar.slider("Share of transactions to flag (%)", 0.5, 10.0, 3.3, 0.1,
+                            help="Higher = flags more transactions.")
+    cutoff = np.percentile(df["iso_score"], 100 - pct)
+    df["flagged"] = df["iso_score"] >= cutoff
+    df["rank_score"] = df["iso_score"]
 
 # ---------- Apply filters ----------
 mask = (
@@ -139,24 +161,40 @@ with tab2:
 
 # ----- Anomalies -----
 with tab3:
+    st.subheader(f"Method in use: {method}")
+
+    # Live accuracy against the planted anomalies (only if the CSV has is_anomaly)
+    if "is_anomaly" in df.columns:
+        truth = df["is_anomaly"].astype(int)
+        pred = df["flagged"].astype(int)
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("Caught", f"{int(((pred == 1) & (truth == 1)).sum())} / {int(truth.sum())}")
+        m2.metric("Precision", f"{precision_score(truth, pred, zero_division=0):.2f}")
+        m3.metric("Recall", f"{recall_score(truth, pred, zero_division=0):.2f}")
+        m4.metric("F1", f"{f1_score(truth, pred, zero_division=0):.2f}")
+        st.caption("Measured against the 15 planted anomalies in the synthetic data, "
+                   "on all transactions (not affected by the filters).")
+    else:
+        st.info("No `is_anomaly` column in this CSV, so accuracy can't be measured.")
+
     st.subheader("Every transaction, flagged ones in red")
     st.plotly_chart(px.scatter(
         view, x="date", y="amount", color="flagged",
         color_discrete_map={True: "red", False: "lightgray"},
         hover_data=["description", "category"]))
 
-    flagged = view[view["flagged"]].sort_values("z_score", ascending=False)
+    flagged = view[view["flagged"]].sort_values("rank_score", ascending=False)
     st.subheader(f"{len(flagged)} unusual transactions")
     if flagged.empty:
         st.success("Nothing unusual with the current settings.")
     else:
         for _, r in flagged.head(10).iterrows():
-            times = r["amount"] / r["mean"]
             with st.expander(f"{r['date'].date()}  |  ₹{r['amount']:,.0f}  |  {r['description']}"):
                 st.write(f"Category: **{r['category']}**")
-                st.write(f"This is **{times:.1f}x** your average for {r['category']} "
+                st.write(f"This is **{r['ratio']:.1f}x** your average for {r['category']} "
                          f"(₹{r['mean']:,.0f}).")
-                st.write(f"Z-score: **{r['z_score']:.2f}**")
+                st.write(f"Z-score: **{r['z_score']:.2f}**  |  "
+                         f"Isolation score: **{r['iso_score']:.3f}** (higher = more unusual)")
 
 # ----- Data -----
 with tab4:
