@@ -25,6 +25,23 @@ def isolation_scores(features: pd.DataFrame):
     iso.fit(features)
     return -iso.score_samples(features)
 
+def explain(r, full_df):
+    """Plain-language reason why a transaction was flagged."""
+    same_cat = full_df[full_df["category"] == r["category"]]["amount"]
+    pct_below = (same_cat < r["amount"]).mean() * 100
+    typical = same_cat.median()
+    text = (f"₹{r['amount']:,.0f} on **{r['description']}** ({r['category']}) is "
+            f"**{r['ratio']:.1f}x** your average for this category "
+            f"(₹{r['mean']:,.0f}) and higher than **{pct_below:.0f}%** of your "
+            f"{r['category']} transactions. A typical {r['category']} transaction "
+            f"is about ₹{typical:,.0f}.")
+    if r["ratio"] >= 5:
+        text += " 🔴 Very unusual: worth checking."
+    elif r["ratio"] >= 3:
+        text += " 🟠 Quite unusual."
+    else:
+        text += " 🟡 Mildly unusual."
+    return text
 
 model = load_model()
 
@@ -114,8 +131,8 @@ c3.metric("Avg per transaction", f"₹{view['amount'].mean():,.0f}")
 c4.metric("Flagged unusual", int(view["flagged"].sum()))
 
 # ---------- Tabs ----------
-tab1, tab2, tab3, tab4, tab5 = st.tabs(
-    ["📊 Overview", "📈 Trends", "🚨 Anomalies", "🗂️ Data", "🤖 Categorizer"])
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
+    ["📊 Overview", "📈 Trends", "🚨 Anomalies", "🗂️ Data", "🤖 Categorizer", "💰 Budget"])
 
 # ----- Overview -----
 with tab1:
@@ -172,10 +189,28 @@ with tab3:
         m2.metric("Precision", f"{precision_score(truth, pred, zero_division=0):.2f}")
         m3.metric("Recall", f"{recall_score(truth, pred, zero_division=0):.2f}")
         m4.metric("F1", f"{f1_score(truth, pred, zero_division=0):.2f}")
-        st.caption("Measured against the 15 planted anomalies in the synthetic data, "
+        st.caption("Measured against the planted anomalies in the synthetic data, "
                    "on all transactions (not affected by the filters).")
+
+    flagged = view[view["flagged"]].sort_values("rank_score", ascending=False)
+
+    # ---- Insights summary ----
+    st.subheader("🧠 Insights")
+    if flagged.empty:
+        st.success("Nothing unusual with the current settings.")
     else:
-        st.info("No `is_anomaly` column in this CSV, so accuracy can't be measured.")
+        top = flagged.iloc[0]
+        by_cat_f = flagged.groupby("category")["amount"].agg(["count", "sum"])
+        worst_cat = by_cat_f["count"].idxmax()
+        extra = (flagged["amount"] - flagged["mean"]).clip(lower=0).sum()
+        i1, i2, i3 = st.columns(3)
+        i1.metric("Biggest anomaly", f"₹{top['amount']:,.0f}", top["category"])
+        i2.metric("Most affected category", worst_cat,
+                  f"{int(by_cat_f.loc[worst_cat, 'count'])} flagged")
+        i3.metric("Extra spent vs normal", f"₹{extra:,.0f}")
+        st.info(f"{len(flagged)} unusual transactions were found. If they had been "
+                f"normal-sized, you would have spent about ₹{extra:,.0f} less. "
+                f"Most of them are in **{worst_cat}**.")
 
     st.subheader("Every transaction, flagged ones in red")
     st.plotly_chart(px.scatter(
@@ -183,19 +218,13 @@ with tab3:
         color_discrete_map={True: "red", False: "lightgray"},
         hover_data=["description", "category"]))
 
-    flagged = view[view["flagged"]].sort_values("rank_score", ascending=False)
     st.subheader(f"{len(flagged)} unusual transactions")
-    if flagged.empty:
-        st.success("Nothing unusual with the current settings.")
-    else:
-        for _, r in flagged.head(10).iterrows():
-            with st.expander(f"{r['date'].date()}  |  ₹{r['amount']:,.0f}  |  {r['description']}"):
-                st.write(f"Category: **{r['category']}**")
-                st.write(f"This is **{r['ratio']:.1f}x** your average for {r['category']} "
-                         f"(₹{r['mean']:,.0f}).")
-                st.write(f"Z-score: **{r['z_score']:.2f}**  |  "
-                         f"Isolation score: **{r['iso_score']:.3f}** (higher = more unusual)")
-
+    n_show = st.slider("How many to explain", 1, 20, 10)
+    for _, r in flagged.head(n_show).iterrows():
+        with st.expander(f"{r['date'].date()}  |  ₹{r['amount']:,.0f}  |  {r['description']}"):
+            st.markdown(explain(r, df))
+            st.caption(f"Z-score: {r['z_score']:.2f}  |  "
+                       f"Isolation score: {r['iso_score']:.3f} (higher = more unusual)")
 # ----- Data -----
 with tab4:
     st.subheader("Filtered transactions")
@@ -234,3 +263,41 @@ with tab5:
              "synthetic with a small vocabulary, so real-world accuracy would be lower.")
     if os.path.exists("confusion_matrix.png"):
         st.image("confusion_matrix.png", caption="Confusion matrix on the test set")
+
+
+# ----- Budget -----
+with tab6:
+    st.subheader("Set a monthly budget for each category")
+    st.caption("Budgets are checked against the transactions that match your current filters.")
+
+    monthly = (view.groupby(["month", "category"])["amount"].sum()
+               .reset_index())
+    avg_month = view.groupby(["month", "category"])["amount"].sum().groupby("category").mean()
+
+    budgets = {}
+    cols = st.columns(3)
+    for i, cat in enumerate(sorted(view["category"].unique())):
+        default = int(round(avg_month.get(cat, 1000) / 100.0) * 100) or 100
+        budgets[cat] = cols[i % 3].number_input(
+            f"{cat} budget (₹/month)", min_value=0, value=default, step=100, key=f"b_{cat}")
+
+    monthly["budget"] = monthly["category"].map(budgets)
+    monthly["over_by"] = monthly["amount"] - monthly["budget"]
+    monthly["status"] = monthly["over_by"].apply(lambda x: "Over budget" if x > 0 else "Within budget")
+
+    over = monthly[monthly["over_by"] > 0].sort_values("over_by", ascending=False)
+    b1, b2 = st.columns(2)
+    b1.metric("Months over budget", f"{len(over)} of {len(monthly)}")
+    b2.metric("Total overspend", f"₹{over['over_by'].sum():,.0f}")
+
+    st.plotly_chart(px.bar(
+        monthly, x="month", y="amount", color="status", facet_col="category",
+        facet_col_wrap=3, color_discrete_map={"Over budget": "red", "Within budget": "seagreen"}))
+
+    if over.empty:
+        st.success("You stayed within budget in every month.")
+    else:
+        st.subheader("⚠️ Over-budget months")
+        for _, r in over.head(10).iterrows():
+            st.warning(f"**{r['month']} / {r['category']}**: spent ₹{r['amount']:,.0f} "
+                       f"against a ₹{r['budget']:,.0f} budget (over by ₹{r['over_by']:,.0f}).")
