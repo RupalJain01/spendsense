@@ -15,8 +15,18 @@ st.caption("Intelligent Expense Detective: see where your money goes and what lo
 # ---------- Cached helpers ----------
 @st.cache_resource
 def load_model():
-    return joblib.load("categorizer.joblib")
-
+    try:
+        return joblib.load("categorizer.joblib")
+    except Exception:
+        # Fallback: retrain from the CSV if the saved model can't be loaded
+        from sklearn.feature_extraction.text import TfidfVectorizer
+        from sklearn.linear_model import LogisticRegression
+        from sklearn.pipeline import make_pipeline
+        data = pd.read_csv("transactions.csv")
+        m = make_pipeline(TfidfVectorizer(ngram_range=(1, 2)),
+                          LogisticRegression(max_iter=1000))
+        m.fit(data["description"], data["category"])
+        return m
 
 @st.cache_data
 def isolation_scores(features: pd.DataFrame):
@@ -129,6 +139,18 @@ c1.metric("Total spent", f"₹{view['amount'].sum():,.0f}")
 c2.metric("Transactions", f"{len(view):,}")
 c3.metric("Avg per transaction", f"₹{view['amount'].mean():,.0f}")
 c4.metric("Flagged unusual", int(view["flagged"].sum()))
+
+
+with st.expander("ℹ️ How SpendSense works"):
+    st.markdown("""
+**1. Categorize:** TF-IDF + Logistic Regression predicts a category from the description.
+
+**2. Detect:** Isolation Forest looks at amount, z-score and ratio to the category average, so it knows what is normal *for that category*.
+
+**3. Explain:** each flagged transaction gets a plain-language reason.
+
+**Note:** the demo data is synthetic, with 15 planted anomalies used to measure precision and recall.
+""")
 
 # ---------- Tabs ----------
 tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
